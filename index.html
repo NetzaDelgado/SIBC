@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formato de Evidencia SIBC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Custom print styles to ensure textareas expand for PDF and hide buttons */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            textarea {
+                border: none !important;
+                resize: none !important;
+                overflow: hidden !important;
+                height: auto !important;
+            }
+            .border-collapse, .border-collapse th, .border-collapse td {
+                border-color: #000 !important;
+            }
+        }
+        /* Style for textareas when not printing */
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans text-gray-800">
+
+    <div class="max-w-4xl mx-auto mb-4 flex justify-end no-print">
+        <button onclick="generatePDF()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow-md transition duration-300 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            Descargar PDF
+        </button>
+    </div>
+
+    <div id="pdf-content" class="max-w-4xl mx-auto bg-white p-8 md:p-12 shadow-lg rounded-lg print:shadow-none print:p-0">
+        
+        <!-- Header with logos -->
+        <header class="flex justify-between items-start mb-8 border-b-2 border-gray-300 pb-4">
+            <div class="w-24 h-32 flex-shrink-0 flex items-center justify-center">
+                <!-- Logo UdeG -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Logotipo_Universidad-de-Guadalajara.png" crossorigin="anonymous" alt="Logo Universidad de Guadalajara" class="w-full max-h-full object-contain">
+            </div>
+            <div class="text-center flex-grow px-4">
+                <h1 class="text-xl md:text-2xl font-bold uppercase tracking-wide">Universidad de Guadalajara</h1>
+                <h2 class="text-lg md:text-xl font-semibold mt-1">Centro Universitario de Ciencias de la Salud</h2>
+                <h3 class="text-md md:text-lg mt-1 text-gray-700">Licenciatura en Médico Cirujano y Partero</h3>
+                <h4 class="text-sm md:text-md mt-2 font-medium bg-gray-200 inline-block px-3 py-1 rounded">Seminario de Integración Básico-Clínica</h4>
+            </div>
+            <div class="w-24 h-32 flex-shrink-0 flex items-center justify-center">
+                <!-- Logo CUCS -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/dc/CUCS_Centro_Universitario_de_Ciencias_de_la_Salud.png" crossorigin="anonymous" alt="Logo CUCS" class="w-full max-h-full object-contain">
+            </div>
+        </header>
+
+        <section class="mb-8">
+            <h2 class="bg-gray-800 text-white px-3 py-1 font-bold mb-4 uppercase text-sm">Datos de identificación</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col">
+                    <label for="seccion" class="text-sm font-semibold text-gray-600 mb-1">Sección</label>
+                    <input type="text" id="seccion" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="Ej. A01">
+                </div>
+                <div class="flex flex-col">
+                    <label for="ciclo" class="text-sm font-semibold text-gray-600 mb-1">Ciclo</label>
+                    <input type="text" id="ciclo" value="26A" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-gray-50" readonly>
+                </div>
+                <div class="flex flex-col md:col-span-2 lg:col-span-1">
+                    <label for="nombre" class="text-sm font-semibold text-gray-600 mb-1">Nombre</label>
+                    <input type="text" id="nombre" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="Nombre completo">
+                </div>
+                <div class="flex flex-col">
+                    <label for="codigo" class="text-sm font-semibold text-gray-600 mb-1">Código</label>
+                    <input type="text" id="codigo" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="Código de estudiante">
+                </div>
+                <div class="flex flex-col md:col-span-2 lg:col-span-1">
+                    <label for="tema" class="text-sm font-semibold text-gray-600 mb-1">Tema</label>
+                    <input type="text" id="tema" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" placeholder="Tema del caso">
+                </div>
+                <div class="flex flex-col">
+                    <label for="fecha" class="text-sm font-semibold text-gray-600 mb-1">Fecha</label>
+                    <input type="date" id="fecha" class="border border-gray-300 rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <h2 class="bg-gray-800 text-white px-3 py-1 font-bold mb-4 text-sm">1. Enlista los siguientes datos relevantes del caso</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-400 text-sm">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="border border-gray-400 p-2 w-1/3">Datos Clínicos</th>
+                            <th class="border border-gray-400 p-2 w-1/3">Datos Paraclínicos</th>
+                            <th class="border border-gray-400 p-2 w-1/3">Tratamiento farmacológico<br>y no farmacológico</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-gray-400 p-0 align-top">
+                                <textarea class="w-full h-full p-2 border-none outline-none resize-y min-h-[150px] bg-transparent" placeholder="Escribe aquí los datos clínicos..."></textarea>
+                            </td>
+                            <td class="border border-gray-400 p-0 align-top">
+                                <textarea class="w-full h-full p-2 border-none outline-none resize-y min-h-[150px] bg-transparent" placeholder="Escribe aquí los datos paraclínicos..."></textarea>
+                            </td>
+                            <td class="border border-gray-400 p-0 align-top">
+                                <textarea class="w-full h-full p-2 border-none outline-none resize-y min-h-[150px] bg-transparent" placeholder="Escribe aquí el tratamiento..."></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
+                <p class="text-sm text-justify text-gray-700 leading-relaxed">
+                    <span class="font-bold text-blue-800">2. Realiza una infografía</span> donde se visualicen los elementos moleculares y celulares de la fisiopatología implicada en el desarrollo de las manifestaciones clínicas y paraclínicas del paciente, así como incluir el mecanismo de acción del manejo terapéutico farmacológico y no farmacológico que contrarresta dicha fisiopatología. Coloca cada elemento de manera individual, <strong class="text-red-600">NO recortes de un único artículo</strong>.
+                </p>
+            </div>
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center bg-gray-50 flex flex-col items-center justify-center min-h-[300px]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <p class="text-gray-500 text-sm mb-4">Área designada para la infografía.</p>
+                <p class="text-xs text-gray-400">Si lo entregarás digital, puedes insertar tu imagen aquí o adjuntarla en una página adicional. Si lo imprimes, pégala aquí.</p>
+                
+                <!-- Optional functionality to paste an image URL to display it -->
+                <div class="mt-4 w-full max-w-md no-print">
+                    <input type="text" id="img-url" placeholder="Pega URL de imagen (opcional)" class="w-full border p-2 rounded text-sm mb-2" onchange="previewImage()">
+                    <img id="img-preview" src="" class="hidden max-w-full h-auto mt-2 border border-gray-200">
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <h2 class="bg-gray-800 text-white px-3 py-1 font-bold mb-4 text-sm">3. Discute los siguientes aspectos del caso:</h2>
+            <div class="space-y-4">
+                
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-100 p-3 border-b border-gray-300">
+                        <label class="font-semibold text-sm text-gray-700">¿Cuáles son 3 diagnósticos diferenciales posibles en el caso?</label>
+                    </div>
+                    <textarea class="w-full p-3 border-none outline-none resize-y min-h-[100px] text-sm" placeholder="Escribe tu respuesta aquí..."></textarea>
+                </div>
+
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-100 p-3 border-b border-gray-300">
+                        <label class="font-semibold text-sm text-gray-700">¿De qué manera fueron descartados los 3 diagnósticos diferenciales?</label>
+                    </div>
+                    <textarea class="w-full p-3 border-none outline-none resize-y min-h-[100px] text-sm" placeholder="Escribe tu respuesta aquí..."></textarea>
+                </div>
+
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-100 p-3 border-b border-gray-300">
+                        <label class="font-semibold text-sm text-gray-700">¿Cuál hubiera sido el efecto del tratamiento otorgado en esas tres patologías?</label>
+                    </div>
+                    <textarea class="w-full p-3 border-none outline-none resize-y min-h-[100px] text-sm" placeholder="Escribe tu respuesta aquí..."></textarea>
+                </div>
+
+            </div>
+        </section>
+
+        <section>
+            <h2 class="bg-gray-800 text-white px-3 py-1 font-bold mb-4 text-sm">4. Coloca en formato APA las referencias de los documentos que consultaste para realizar esta actividad</h2>
+            <div class="border border-gray-300 rounded-lg p-0">
+                <textarea class="w-full p-3 border-none outline-none resize-y min-h-[150px] text-sm" placeholder="1. Apellido, A. A. (Año). Título del artículo. Nombre de la revista, volumen(número), pp-pp.&#10;2. ..."></textarea>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Set today's date automatically
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        function previewImage() {
+            const url = document.getElementById('img-url').value;
+            const img = document.getElementById('img-preview');
+            if (url) {
+                img.src = url;
+                img.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+            }
+        }
+
+        function generatePDF() {
+            // Setup the element to be converted
+            const element = document.getElementById('pdf-content');
+            
+            // Adjust textarea heights before printing so content isn't cut off
+            const textareas = element.querySelectorAll('textarea');
+            textareas.forEach(ta => {
+                // Temporarily force height to auto to get scrollHeight
+                ta.style.height = 'auto';
+                ta.style.height = (ta.scrollHeight) + 'px';
+            });
+
+            // Get the student's name for the filename
+            let studentName = document.getElementById('nombre').value.trim();
+            if (!studentName) studentName = "Alumno";
+            
+            // Configure html2pdf options
+            const opt = {
+                margin:       10,
+                filename:     `Evidencia_SIBC_${studentName.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Generate the PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Reset textarea heights after generating PDF to allow normal interaction
+                textareas.forEach(ta => {
+                    ta.style.height = '';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
